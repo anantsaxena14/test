@@ -71,9 +71,12 @@ class BusStop(db.Model):
 class Driver(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), unique=True)
     password_hash = db.Column(db.String(255), nullable=False)
     assigned_bus_id = db.Column(db.Integer, db.ForeignKey('bus.id', use_alter=True))  # Corrected foreign key name
     is_sharing_location = db.Column(db.Boolean, default=False)
+    login_status = db.Column(db.Boolean, default=False)
+    session_token = db.Column(db.String(100))
 
     bus = db.relationship('Bus', backref='driver', foreign_keys=[Bus.driver_id], uselist=False)
 

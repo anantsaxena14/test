@@ -90,73 +90,94 @@ def verify_email(token):
     flash('Email verified successfully! Please login.', 'success')
     return redirect(url_for('login'))
 
-@app.route('/login', methods=['GET', 'POST'])
+@app.route('/login')
 def login():
+    return render_template('login-selector.html')
+
+@app.route('/login-student', methods=['GET', 'POST'])
+def login_student():
     if request.method == 'POST':
         email = request.form.get('email')
         password = request.form.get('password')
-        role = request.form.get('role', 'student')
         force_logout = request.form.get('force_logout', False)
 
-        # Default values
+        user_obj = User.query.filter_by(email=email).first()
+
+        if not user_obj or not user_obj.check_password(password):
+            flash('Invalid credentials', 'error')
+            return redirect(url_for('login_student'))
+
+        if user_obj.login_status and not force_logout:
+            flash('Account is active on another device. Please confirm force logout.', 'warning')
+            return render_template('login-student.html', email=email, ask_force=True)
+
+        session_token = generate_session_token()
+        user_obj.session_token = session_token
+        user_obj.login_status = True
+        user_obj.last_login_device = request.headers.get('User-Agent', 'Unknown')
+        db.session.commit()
+
+        response = make_response(redirect(url_for('dashboard')))
+        response.set_cookie('user_id', str(user_obj.id), max_age=30*24*60*60, httponly=True, samesite='Lax')
+        response.set_cookie('user_token', session_token, max_age=30*24*60*60, httponly=True, samesite='Lax')
+
+        flash('Login successful!', 'success')
+        return response
+
+    return render_template('login-student.html')
+
+@app.route('/login-authority', methods=['GET', 'POST'])
+def login_authority():
+    if request.method == 'POST':
+        email = request.form.get('email')
+        password = request.form.get('password')
+        role = request.form.get('role')
+        force_logout = request.form.get('force_logout', False)
+
         user_obj = None
-        redirect_to = 'dashboard'
-        cookie_prefix = 'user'
+        redirect_to = None
+        cookie_prefix = None
 
-        # --- Identify Role ---
-        if role == 'student':
-            user_obj = User.query.filter_by(email=email).first()
-            redirect_to = 'dashboard'
-            cookie_prefix = 'user'
-
-        elif role == 'faculty':
+        if role == 'faculty':
             user_obj = Faculty.query.filter_by(email=email).first()
             redirect_to = 'faculty_dashboard'
             cookie_prefix = 'faculty'
-
         elif role == 'alumni':
             user_obj = Alumni.query.filter_by(email=email).first()
             redirect_to = 'alumni_dashboard'
             cookie_prefix = 'alumni'
-
         elif role == 'driver':
-            # ✅ Changed: login by email, not name
             user_obj = Driver.query.filter_by(email=email).first()
             redirect_to = 'driver_panel'
             cookie_prefix = 'driver'
-
         elif role == 'bus_manager':
             user_obj = BusManager.query.filter_by(email=email).first()
             redirect_to = 'bus_manager_dashboard'
             cookie_prefix = 'bus_manager'
+        elif role == 'club_leader':
+            user_obj = User.query.filter_by(email=email).first()
+            if user_obj and user_obj.led_clubs:
+                redirect_to = 'club_leader_dashboard'
+                cookie_prefix = 'user'
+            else:
+                user_obj = None
 
-        elif role == 'admin':
-            user_obj = Admin.query.filter_by(username=email).first()
-            redirect_to = 'admin_dashboard'
-            cookie_prefix = 'admin'
-
-        # --- Validate Credentials ---
         if not user_obj or not user_obj.check_password(password):
             flash('Invalid credentials', 'error')
-            return redirect(url_for('login'))
+            return redirect(url_for('login_authority'))
 
-        # --- Handle Active Session ---
         if hasattr(user_obj, 'login_status') and user_obj.login_status and not force_logout:
             flash('Account is active on another device. Please confirm force logout.', 'warning')
-            return render_template('login.html', role=role, email=email, ask_force=True)
+            return render_template('login-authority.html', role=role, email=email, ask_force=True)
 
-        # --- Generate Token and Save ---
         session_token = generate_session_token()
-
         user_obj.session_token = session_token
         if hasattr(user_obj, 'login_status'):
             user_obj.login_status = True
         if hasattr(user_obj, 'last_login_device'):
             user_obj.last_login_device = request.headers.get('User-Agent', 'Unknown')
-
         db.session.commit()
 
-        # --- Create Response with Secure Cookies ---
         response = make_response(redirect(url_for(redirect_to)))
         response.set_cookie(f'{cookie_prefix}_id', str(user_obj.id), max_age=30*24*60*60, httponly=True, samesite='Lax')
         response.set_cookie(f'{cookie_prefix}_token', session_token, max_age=30*24*60*60, httponly=True, samesite='Lax')
@@ -164,7 +185,32 @@ def login():
         flash('Login successful!', 'success')
         return response
 
-    return render_template('login.html')
+    return render_template('login-authority.html')
+
+@app.route('/login-admin', methods=['GET', 'POST'])
+def login_admin():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+
+        admin_obj = Admin.query.filter_by(username=username).first()
+
+        if not admin_obj or not admin_obj.check_password(password):
+            flash('Invalid credentials', 'error')
+            return redirect(url_for('login_admin'))
+
+        session_token = generate_session_token()
+        admin_obj.session_token = session_token
+        db.session.commit()
+
+        response = make_response(redirect(url_for('admin_dashboard')))
+        response.set_cookie('admin_id', str(admin_obj.id), max_age=30*24*60*60, httponly=True, samesite='Lax')
+        response.set_cookie('admin_token', session_token, max_age=30*24*60*60, httponly=True, samesite='Lax')
+
+        flash('Login successful!', 'success')
+        return response
+
+    return render_template('login-admin.html')
 
 @app.route('/logout')
 @login_required
@@ -250,10 +296,10 @@ def dashboard():
 
     # Count upcoming events (event_date in the future)
     upcoming_events_count = db.session.query(Event.id).filter(Event.event_date >= datetime.utcnow()).count()
-    print(1,upcoming_events_count)
+    
     # Optional: Fetch highlighted event for banner/top section
-    highlighted_event = Event.query.filter_by(is_highlighted=True).first()
-    print(2,highlighted_event)
+    highlighted_event = Event.query.filter(Event.is_highlighted == True).first()
+    
     # Optional: Fetch recent past events for highlight section
     past_events = (
         Event.query
