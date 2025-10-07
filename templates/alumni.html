@@ -27,14 +27,12 @@
                     <p>{{ alumnus.company }}</p>
                 </div>
                 <div class="mt-4 flex gap-2">
+                    <button data-alumni-id="{{ alumnus.id }}" data-alumni-name="{{ alumnus.name }}" onclick="requestContact(this)" class="px-4 py-2 gradient-bg-primary text-white rounded-lg hover:shadow-lg transition text-sm">
+                        Request Contact
+                    </button>
                     {% if alumnus.linkedin_profile %}
                     <a href="{{ alumnus.linkedin_profile }}" target="_blank" class="px-4 py-2 gradient-bg-accent text-white rounded-lg hover:shadow-lg transition text-sm">
                         LinkedIn
-                    </a>
-                    {% endif %}
-                    {% if alumnus.email %}
-                    <a href="mailto:{{ alumnus.email }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition text-sm">
-                        Email
                     </a>
                     {% endif %}
                 </div>
@@ -45,4 +43,32 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function requestContact(button) {
+    const alumniId = button.dataset.alumniId;
+    const alumniName = button.dataset.alumniName;
+    const message = prompt(`Send a message to ${alumniName} (optional):`);
+    if (message === null) return;
+    
+    try {
+        const response = await fetch('/student/request-alumni-contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ alumni_id: parseInt(alumniId), message: message || '' })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            alert('Contact request sent successfully!');
+        } else {
+            alert(data.error || 'Failed to send request');
+        }
+    } catch (error) {
+        alert('Error sending request');
+    }
+}
+</script>
 {% endblock %}
