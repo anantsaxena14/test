@@ -1,0 +1,55 @@
+{% extends "auth_base.html" %}
+
+{% block title %}Alumni Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-purple-100 p-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-purple-900">Welcome, {{ alumni.name }}</h1>
+            <p class="text-purple-600 mt-2">Batch of {{ alumni.batch }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl p-6 shadow-lg border-l-4 border-purple-600">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Current Position</h3>
+                <p class="text-purple-600 font-semibold">{{ alumni.current_designation or 'Not set' }}</p>
+                <p class="text-gray-600">{{ alumni.company or 'No company' }}</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-lg border-l-4 border-purple-600">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Contact</h3>
+                <p class="text-purple-600">{{ alumni.email }}</p>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-lg border-l-4 border-purple-600">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Batch</h3>
+                <p class="text-purple-600 text-2xl font-bold">{{ alumni.batch }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl p-6 shadow-lg">
+                <h2 class="text-2xl font-bold text-purple-900 mb-4">Alumni Network</h2>
+                <p class="text-gray-600 mb-4">Connect with fellow alumni and share your experiences</p>
+                <a href="{{ url_for('alumni') }}" class="block w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition text-center">
+                    View Alumni Network
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-lg">
+                <h2 class="text-2xl font-bold text-purple-900 mb-4">Quick Actions</h2>
+                <div class="space-y-3">
+                    <a href="{{ url_for('events') }}" class="block w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition text-center">
+                        Campus Events
+                    </a>
+                    <a href="{{ url_for('community') }}" class="block w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition text-center">
+                        Community Forum
+                    </a>
+                    <a href="{{ url_for('login') }}" class="block w-full bg-gray-600 text-white py-3 rounded-lg font-semibold hover:bg-gray-700 transition text-center">
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
