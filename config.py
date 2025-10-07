@@ -11,9 +11,9 @@ class Config:
     MAIL_PORT = 587
     MAIL_USE_TLS = True
     MAIL_USE_SSL = False
-    MAIL_USERNAME = 'srms.inventory@gmail.com'
-    MAIL_PASSWORD = 'ilslkasxuyqcqnke'  # ⚠ App Password only, never real Gmail password
-    MAIL_DEFAULT_SENDER = 'srms.inventory@gmail.com'
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_USERNAME')
 
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
     UPLOAD_FOLDER = 'static/uploads'
