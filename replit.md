@@ -6,6 +6,20 @@ Campus Sphere is an integrated campus management platform designed for education
 
 ## Recent Changes
 
+**October 7, 2025** - Three Separate Login Pages & New Dashboards:
+- Created three distinct login pages: `/login-student`, `/login-authority`, `/login-admin`
+- Implemented authority login with role selection dropdown (Faculty, Alumni, Driver, Bus Manager, Club Leader)
+- Built new Bus Manager Dashboard with comprehensive bus/driver/route management interface
+- Created Club Leader Dashboard for managing clubs, events, and membership requests
+- Fixed AI Teacher chatbot: input field hides in Practice Mode, subjective answers show fallback text
+- Implemented Alumni Contact Request feature with secure data attribute handling (prevents XSS)
+- Students can request contact with alumni from alumni network page
+- Alumni can review and respond to contact requests on their dashboard
+- Updated seed.py with 3 buses, 3 drivers, 4 students, 4 alumni, multiple events, and bus manager account
+- All routes properly protected with role-based authentication decorators
+- Updated TEST_CREDENTIALS.md with comprehensive documentation of all features and test accounts
+- Architect-reviewed and approved all implementations
+
 **October 7, 2025** - Enhanced Multi-Role Authentication System:
 - Added forgot password functionality with email-based password reset tokens
 - Created BusManager role separate from Driver with full bus/driver/route/stop management
