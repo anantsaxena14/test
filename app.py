@@ -933,11 +933,19 @@ def bus_manager_dashboard():
     bus_manager = BusManager.query.get(bus_manager_id)
     buses = Bus.query.all()
     drivers = Driver.query.all()
-    return jsonify({
-        'manager': {'id': bus_manager.id, 'name': bus_manager.name, 'email': bus_manager.email},
-        'buses': [{'id': b.id, 'number': b.bus_number, 'is_active': b.is_active} for b in buses],
-        'drivers': [{'id': d.id, 'name': d.name} for d in drivers]
-    })
+    return render_template('bus-manager-dashboard.html', bus_manager=bus_manager, buses=buses, drivers=drivers)
+
+# CLUB LEADER ROUTES
+@app.route('/club-leader/dashboard')
+def club_leader_dashboard():
+    user_id = request.cookies.get('user_id')
+    if not user_id:
+        return redirect(url_for('login'))
+    user = User.query.get(user_id)
+    if not user or not user.led_clubs:
+        flash('You are not a club leader', 'error')
+        return redirect(url_for('dashboard'))
+    return render_template('club-leader-dashboard.html', user=user)
 
 @app.route('/bus-manager/manage-bus', methods=['POST'])
 @bus_manager_required

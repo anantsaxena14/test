@@ -48,10 +48,22 @@ function switchMode(mode) {
     addSystemMessage(messages[mode]);
     updateAvatarStatus(`${mode} mode active`);
     
+    // Show/hide message input based on mode
+    const messageInputContainer = document.querySelector('.flex.gap-2.items-center');
+    
     // Show practice flow if in practice mode
     if (mode === 'practice') {
         document.getElementById('practiceFlow').style.display = 'block';
         resetPracticeFlow();
+        // Hide message input in practice mode
+        if (messageInputContainer) {
+            messageInputContainer.style.display = 'none';
+        }
+    } else {
+        // Show message input in normal and counseling modes
+        if (messageInputContainer) {
+            messageInputContainer.style.display = 'flex';
+        }
     }
 }
 
@@ -353,7 +365,7 @@ function submitMCQ() {
 
 function displaySubjective() {
     const subjectiveQuestion = document.getElementById('subjectiveQuestion');
-    subjectiveQuestion.innerHTML = currentQuestionData.question;
+    subjectiveQuestion.innerHTML = currentQuestionData.question || 'Question not available';
     
     document.getElementById('subjectiveDisplay').classList.add('active');
     document.getElementById('subjectiveAnswer').style.display = 'none';
@@ -361,7 +373,8 @@ function displaySubjective() {
 
 function showSubjectiveAnswer() {
     const answerDiv = document.getElementById('subjectiveAnswer');
-    answerDiv.innerHTML = `<div class="text-gray-800">${currentQuestionData.answer}</div>`;
+    const answer = currentQuestionData.answer || currentQuestionData.explanation || 'Answer not available. Please try generating a new question.';
+    answerDiv.innerHTML = `<div class="text-gray-800">${answer}</div>`;
     answerDiv.style.display = 'block';
 }
 

@@ -37,11 +37,23 @@ def create_sample_data():
 
     # --- Bus & Driver ---
     bus = Bus(bus_number="UP16A 1234", route_description="Main City Route")
-    driver = Driver(name="Amit Kumar")
+    driver = Driver(name="Amit Kumar", email="amit.driver@campus.edu")
     driver.set_password("driverpass")
 
     bus.driver = driver
-    db.session.add_all([bus, driver])
+    
+    # Add more buses and drivers
+    bus2 = Bus(bus_number="UP16A 5678", route_description="North Campus Route")
+    driver2 = Driver(name="Raj Singh", email="raj.driver@campus.edu")
+    driver2.set_password("driverpass")
+    bus2.driver = driver2
+    
+    bus3 = Bus(bus_number="UP16A 9012", route_description="South Campus Route")
+    driver3 = Driver(name="Priya Sharma", email="priya.driver@campus.edu")
+    driver3.set_password("driverpass")
+    bus3.driver = driver3
+    
+    db.session.add_all([bus, driver, bus2, driver2, bus3, driver3])
     db.session.commit()
 
     bus_stops = [
@@ -171,6 +183,90 @@ def create_sample_data():
     admin_user = Admin(username="superadmin", role="Super Admin")
     admin_user.set_password("adminpass")
     db.session.add(admin_user)
+    db.session.commit()
+
+    # --- Bus Manager ---
+    from models import BusManager
+    bus_manager = BusManager(
+        name="Rajesh Verma",
+        email="rajesh.manager@campus.edu",
+        phone="+91-9876543210"
+    )
+    bus_manager.set_password("managerpass")
+    db.session.add(bus_manager)
+    db.session.commit()
+
+    # --- More Users ---
+    user3 = User(
+        name="Rahul Kapoor",
+        email="rahul.k@example.com",
+        course="B.Tech",
+        branch="Mechanical",
+        batch="2026",
+        year=2
+    )
+    user3.set_password("password123")
+    
+    user4 = User(
+        name="Anita Desai",
+        email="anita.d@example.com",
+        course="B.Tech",
+        branch="Civil",
+        batch="2025",
+        year=3
+    )
+    user4.set_password("password123")
+    
+    db.session.add_all([user3, user4])
+    db.session.commit()
+
+    # --- More Events ---
+    more_events = [
+        Event(
+            title="Code Sprint 2024",
+            description="24-hour coding marathon",
+            event_date=datetime.now(timezone.utc) + timedelta(days=5),
+            venue="Computer Lab",
+            event_type="Competition"
+        ),
+        Event(
+            title="Career Fair",
+            description="Meet top recruiters from leading companies",
+            event_date=datetime.now(timezone.utc) + timedelta(days=20),
+            venue="Convention Center",
+            event_type="Career"
+        ),
+        Event(
+            title="Sports Day",
+            description="Annual inter-departmental sports competition",
+            event_date=datetime.now(timezone.utc) + timedelta(days=15),
+            venue="Sports Complex",
+            event_type="Sports"
+        )
+    ]
+    db.session.add_all(more_events)
+    db.session.commit()
+
+    # --- More Alumni ---
+    alumni3 = Alumni(
+        name="Vikram Malhotra",
+        batch="2019",
+        current_designation="Data Scientist",
+        company="Amazon",
+        email="vikram.m@alumni.edu"
+    )
+    alumni3.set_password("alumni123")
+    
+    alumni4 = Alumni(
+        name="Sneha Reddy",
+        batch="2021",
+        current_designation="UX Designer",
+        company="Adobe",
+        email="sneha.r@alumni.edu"
+    )
+    alumni4.set_password("alumni123")
+    
+    db.session.add_all([alumni3, alumni4])
     db.session.commit()
 
     print("Sample data creation complete!")
